@@ -31,6 +31,10 @@ h1{font-size:clamp(30px,6vw,44px);color:var(--green)}
 .sw::after{content:"";position:absolute;top:4px;left:4px;width:30px;height:30px;border-radius:50%;background:#fff;transition:left .2s}
 .sw[aria-checked=true]{background:var(--accent)}.sw[aria-checked=true]::after{left:30px}
 .sw:focus-visible,.vid:focus-visible,.tab:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.months{display:flex;gap:8px;flex-wrap:wrap;max-width:1000px;margin:18px auto 0;padding:0 max(5vw,16px)}
+.mo{min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;cursor:pointer}
+.mo[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.mo:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .tabs{display:flex;gap:8px;max-width:1000px;margin:18px auto 0;padding:0 max(5vw,16px)}
 .tab{flex:1;min-height:46px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:17px;cursor:pointer}
 .tab[aria-selected=true]{background:var(--green);color:var(--bg);border-color:var(--green)}
@@ -77,6 +81,8 @@ footer{max-width:1000px;margin:auto;padding:0 max(5vw,16px) 40px;color:var(--mut
   </div>
 </div>
 
+<div class="months" id="months" aria-label="체험 달"></div>
+
 <div class="tabs" role="tablist">
   <button class="tab" role="tab" id="t-before" aria-selected="true">체험 전 · 미리 만나기</button>
   <button class="tab" role="tab" id="t-after" aria-selected="false">체험 후 · 다시 보기</button>
@@ -97,9 +103,9 @@ footer{max-width:1000px;margin:auto;padding:0 max(5vw,16px) 40px;color:var(--mut
 
 <script>
 {
-/* 매달 여기만 바꾸면 돼요. id = 유튜브 주소의 v= 뒤 11글자, when = before(체험 전) / after(체험 후) */
-const MONTH = '2026년 12월 체험';
-const ANIMALS = [
+/* 매달 새 달을 맨 위에 추가하세요. id = 유튜브 주소의 v= 뒤 11글자, when = before(체험 전) / after(체험 후) */
+const MONTHS = [
+ {key:'2026-12', label:'12월', animals:[
   {name:'테구도마뱀', note:'아르헨티나 흑백 테구', videos:[
     {id:'uE_UFV97Wb4', t:'풀숲의 테구', when:'before'},
     {id:'ke-BZl4wY3Y', t:'테구 가까이 보기', when:'before'},
@@ -117,6 +123,27 @@ const ANIMALS = [
     {id:'jSuaWtWLz78', t:'동그랗게 말기', when:'after'},
     {id:'gU3j4mxjxJc', t:'숲속의 메가볼', when:'after'}
   ]}
+ ]},
+ {key:'2026-11', label:'11월', animals:[
+  {name:'면양', note:'털이 복슬복슬한 양', videos:[
+    {id:'G60IXNaSG84', t:'풀 먹는 양 가까이', when:'before'},
+    {id:'Pq_K9zxAsb4', t:'엄마 양과 아기 양', when:'before'},
+    {id:'DJZ_uXwg7J8', t:'들판의 양들', when:'before'},
+    {id:'otpofW3EkLM', t:'폴짝 뛰는 아기 양', when:'after'}
+  ]},
+  {name:'테라핀거북이', note:'물에 사는 다이아몬드 무늬 거북', videos:[
+    {id:'DWST64k2PFg', t:'헤엄치는 테라핀', when:'before'},
+    {id:'HMtBXDXrBc4', t:'무늬가 예쁜 테라핀', when:'before'},
+    {id:'r-cKK6WTHbI', t:'테라핀 아주 가까이', when:'after'},
+    {id:'YnXIebcnh3c', t:'아기 테라핀', when:'after'}
+  ]},
+  {name:'풀무치', note:'크고 힘센 메뚜기', videos:[
+    {id:'YtQeryfWtxA', t:'풀무치 가까이 보기', when:'before'},
+    {id:'0rdhyrmhNkk', t:'집 안의 풀무치들', when:'before'},
+    {id:'OHXMq5XuzuI', t:'아기 풀무치', when:'after'},
+    {id:'yJycuL9GxPc', t:'풀 위의 풀무치', when:'after'}
+  ]}
+ ]}
 ];
 
 const $ = s => document.querySelector(s);
@@ -124,13 +151,16 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const store = {get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
 let when = store.get('jn-when','before');
+let mkey = store.get('jn-month', MONTHS[0].key); if(!MONTHS.some(m=>m.key===mkey)) mkey=MONTHS[0].key;
 let locked = store.get('jn-lock','1') === '1';
-$('#month').textContent = MONTH + ' · 보고 싶은 영상을 눌러주세요';
 
 function render(){
+  const M = MONTHS.find(m=>m.key===mkey);
+  $('#month').textContent = M.label + ' 체험 · 보고 싶은 영상을 눌러주세요';
+  $('#months').innerHTML = MONTHS.map(m=>`<button class="mo" data-k="${esc(m.key)}" aria-pressed="${m.key===mkey}">${esc(m.label)}</button>`).join('');
   $('#t-before').setAttribute('aria-selected', when==='before');
   $('#t-after').setAttribute('aria-selected', when==='after');
-  $('#main').innerHTML = ANIMALS.map(a => {
+  $('#main').innerHTML = M.animals.map(a => {
     const vs = a.videos.filter(v => v.when === when);
     return `<section class="animal"><div class="ah"><h2>${esc(a.name)}</h2><span>${esc(a.note)}</span></div>
       <div class="list">${vs.length ? vs.map(v => `<button class="vid" data-id="${esc(v.id)}">
@@ -143,6 +173,7 @@ function setLock(v){locked=v;store.set('jn-lock',v?'1':'0');$('#sw').setAttribut
 $('#sw').addEventListener('click', () => setLock(!locked));
 $('#t-before').addEventListener('click', () => {when='before';store.set('jn-when',when);render()});
 $('#t-after').addEventListener('click', () => {when='after';store.set('jn-when',when);render()});
+$('#months').addEventListener('click', e => {const b=e.target.closest('.mo'); if(b){mkey=b.dataset.k;store.set('jn-month',mkey);render()}});
 $('#main').addEventListener('click', e => {const b=e.target.closest('.vid'); if(b) openVideo(b.dataset.id)});
 
 /* ---------- player ---------- */
