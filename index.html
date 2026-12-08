@@ -12,10 +12,9 @@
    PICTURE 동물 카드 목록 자체, 재생 중에는 영상이 화면 전체
    COLOUR 숲 초록 바탕, 모래색 카드, 주황 강조
    TYPE   Jua 제목 + Gowun Dodum 본문 */
-:root{color-scheme:light dark;
---bg:light-dark(#f4efe4,#16201a);--card:light-dark(#fffaf0,#203027);--ink:light-dark(#1f2a22,#eef2ea);
---muted:light-dark(#5d6b60,#a9b8ab);--green:light-dark(#2f6b45,#7cc596);--accent:#e9762b;--line:light-dark(#e2d8c4,#33453a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark}
+:root{--bg:#f4efe4;--card:#fffaf0;--ink:#1f2a22;--muted:#5d6b60;--green:#2f6b45;--accent:#e9762b;--line:#e2d8c4}
+@media (prefers-color-scheme:dark){:root{--bg:#16201a;--card:#203027;--ink:#eef2ea;--muted:#a9b8ab;--green:#7cc596;--line:#33453a}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip;
 padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -43,7 +42,7 @@ main{max-width:1000px;margin:auto;padding:8px max(5vw,16px) 48px}
 .ah{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .ah h2{font-size:28px}.ah span{color:var(--muted);font-size:14px}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px;margin-top:12px}
-.vid{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;color:var(--ink);font:inherit;cursor:pointer}
+.vid{text-decoration:none;-webkit-tap-highlight-color:transparent;display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;color:var(--ink);font:inherit;cursor:pointer}
 .vid img{width:112px;aspect-ratio:16/9;object-fit:cover;border-radius:12px;flex:none;background:var(--line)}
 .vid b{display:block;font-weight:400;font-size:16px;line-height:1.3}
 .vid small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
@@ -88,7 +87,8 @@ footer{max-width:1000px;margin:auto;padding:0 max(5vw,16px) 40px;color:var(--mut
   <button class="tab" role="tab" id="t-after" aria-selected="false">체험 후 · 다시 보기</button>
 </div>
 
-<main id="main"></main>
+<main id="main"><noscript><p>Safari 설정에서 JavaScript가 꺼져 있으면 잠금 기능이 동작하지 않아요. (설정 › 앱 › Safari › 고급 › JavaScript)</p></noscript><section class="animal"><div class="ah"><h2>테구도마뱀</h2><span>아르헨티나 흑백 테구</span></div><div class="list"><a class="vid" href="https://www.youtube.com/watch?v=uE_UFV97Wb4" data-id="uE_UFV97Wb4"><img alt="" src="https://i.ytimg.com/vi/uE_UFV97Wb4/mqdefault.jpg"><span><b>풀숲의 테구</b><small>테구도마뱀 · 체험 전</small></span></a><a class="vid" href="https://www.youtube.com/watch?v=ke-BZl4wY3Y" data-id="ke-BZl4wY3Y"><img alt="" src="https://i.ytimg.com/vi/ke-BZl4wY3Y/mqdefault.jpg"><span><b>테구 가까이 보기</b><small>테구도마뱀 · 체험 전</small></span></a><a class="vid" href="https://www.youtube.com/watch?v=OeM7xyYfGAc" data-id="OeM7xyYfGAc"><img alt="" src="https://i.ytimg.com/vi/OeM7xyYfGAc/mqdefault.jpg"><span><b>사람과 함께 있는 테구</b><small>테구도마뱀 · 체험 전</small></span></a><a class="vid" href="https://www.youtube.com/watch?v=AmifezhCNT8" data-id="AmifezhCNT8"><img alt="" src="https://i.ytimg.com/vi/AmifezhCNT8/mqdefault.jpg"><span><b>냠냠 먹는 테구</b><small>테구도마뱀 · 체험 후</small></span></a></div></section><section class="animal"><div class="ah"><h2>볼파이톤</h2><span>순한 뱀, 놀라면 공처럼 말아요</span></div><div class="list"><a class="vid" href="https://www.youtube.com/watch?v=iBX2W75w1-o" data-id="iBX2W75w1-o"><img alt="" src="https://i.ytimg.com/vi/iBX2W75w1-o/mqdefault.jpg"><span><b>물 마시는 볼파이톤</b><small>볼파이톤 · 체험 전</small></span></a><a class="vid" href="https://www.youtube.com/watch?v=XgfigpRCEmQ" data-id="XgfigpRCEmQ"><img alt="" src="https://i.ytimg.com/vi/XgfigpRCEmQ/mqdefault.jpg"><span><b>손 위의 볼파이톤</b><small>볼파이톤 · 체험 전</small></span></a><a class="vid" href="https://www.youtube.com/watch?v=flFydVWFmbQ" data-id="flFydVWFmbQ"><img alt="" src="https://i.ytimg.com/vi/flFydVWFmbQ/mqdefault.jpg"><span><b>볼파이톤 만져보기</b><small>볼파이톤 · 체험 후</small></span></a></div></section><section class="animal"><div class="ah"><h2>메가볼</h2><span>몸을 공처럼 마는 큰 노래기</span></div><div class="list"><a class="vid" href="https://www.youtube.com/watch?v=hf00EuMUL9E" data-id="hf00EuMUL9E"><img alt="" src="https://i.ytimg.com/vi/hf00EuMUL9E/mqdefault.jpg"><span><b>돌 위를 기어가는 메가볼</b><small>메가볼 · 체험 전</small></span></a><a class="vid" href="https://www.youtube.com/watch?v=CV5TB6bW_aA" data-id="CV5TB6bW_aA"><img alt="" src="https://i.ytimg.com/vi/CV5TB6bW_aA/mqdefault.jpg"><span><b>메가볼 가까이 보기</b><small>메가볼 · 체험 전</small></span></a><a class="vid" href="https://www.youtube.com/watch?v=jSuaWtWLz78" data-id="jSuaWtWLz78"><img alt="" src="https://i.ytimg.com/vi/jSuaWtWLz78/mqdefault.jpg"><span><b>동그랗게 말기</b><small>메가볼 · 체험 후</small></span></a><a class="vid" href="https://www.youtube.com/watch?v=gU3j4mxjxJc" data-id="gU3j4mxjxJc"><img alt="" src="https://i.ytimg.com/vi/gU3j4mxjxJc/mqdefault.jpg"><span><b>숲속의 메가볼</b><small>메가볼 · 체험 후</small></span></a></div></section></main>
+<p id="err" style="display:none;max-width:1000px;margin:0 auto 20px;padding:12px max(5vw,16px);color:#b3261e"></p>
 <footer>영상은 유튜브에 있는 것을 연결해 보여줘요. 아이폰 화면 아래 쓸어올리기(홈 이동)는 웹에서 막을 수 없어요. 꼭 막아야 하면 아이폰 설정의 "사용법 유도 접근"을 함께 쓰세요.</footer>
 
 <div id="stage" aria-hidden="true">
@@ -101,6 +101,9 @@ footer{max-width:1000px;margin:auto;padding:0 max(5vw,16px) 40px;color:var(--mut
   <button class="back" id="back">← 목록</button>
 </div>
 
+<script>
+window.onerror=function(m,s,l,c){var e=document.getElementById('err');if(e){e.style.display='block';e.textContent='오류: '+m+' ('+l+':'+c+') 이 화면을 캡처해서 보내주세요.'}};
+</script>
 <script>
 {
 /* 매달 새 달을 맨 위에 추가하세요. id = 유튜브 주소의 v= 뒤 11글자, when = before(체험 전) / after(체험 후) */
@@ -163,9 +166,9 @@ function render(){
   $('#main').innerHTML = M.animals.map(a => {
     const vs = a.videos.filter(v => v.when === when);
     return `<section class="animal"><div class="ah"><h2>${esc(a.name)}</h2><span>${esc(a.note)}</span></div>
-      <div class="list">${vs.length ? vs.map(v => `<button class="vid" data-id="${esc(v.id)}">
+      <div class="list">${vs.length ? vs.map(v => `<a class="vid" href="https://www.youtube.com/watch?v=${esc(v.id)}" data-id="${esc(v.id)}">
         <img alt="" loading="lazy" src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg">
-        <span><b>${esc(v.t)}</b><small>${esc(a.name)}</small></span></button>`).join('') : '<p class="empty">아직 영상이 없어요</p>'}</div></section>`;
+        <span><b>${esc(v.t)}</b><small>${esc(a.name)}</small></span></a>`).join('') : '<p class="empty">아직 영상이 없어요</p>'}</div></section>`;
   }).join('');
 }
 function setLock(v){locked=v;store.set('jn-lock',v?'1':'0');$('#sw').setAttribute('aria-checked',v)}
@@ -174,7 +177,7 @@ $('#sw').addEventListener('click', () => setLock(!locked));
 $('#t-before').addEventListener('click', () => {when='before';store.set('jn-when',when);render()});
 $('#t-after').addEventListener('click', () => {when='after';store.set('jn-when',when);render()});
 $('#months').addEventListener('click', e => {const b=e.target.closest('.mo'); if(b){mkey=b.dataset.k;store.set('jn-month',mkey);render()}});
-$('#main').addEventListener('click', e => {const b=e.target.closest('.vid'); if(b) openVideo(b.dataset.id)});
+$('#main').addEventListener('click', e => {const b=e.target.closest ? e.target.closest('.vid') : null; if(b){e.preventDefault(); openVideo(b.getAttribute('data-id'))}});
 
 /* ---------- player ---------- */
 let player=null, apiReady=false, pending=null, stallTimer=null, hintTimer=null, wake=null;
