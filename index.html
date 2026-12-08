@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>쥬니멀 동물 영상</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+/* VOICE  다정하고 차분하게, 부모가 고르고 아이는 보기만
+   IDEA   동물원 입구의 동물 안내판 카드
+   PICTURE 동물 카드 목록 자체, 재생 중에는 영상이 화면 전체
+   COLOUR 숲 초록 바탕, 모래색 카드, 주황 강조
+   TYPE   Jua 제목 + Gowun Dodum 본문 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4efe4,#16201a);--card:light-dark(#fffaf0,#203027);--ink:light-dark(#1f2a22,#eef2ea);
+--muted:light-dark(#5d6b60,#a9b8ab);--green:light-dark(#2f6b45,#7cc596);--accent:#e9762b;--line:light-dark(#e2d8c4,#33453a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2,h3{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400;margin:0;line-height:1.1}
+header{padding:28px max(5vw,16px) 8px;max-width:1000px;margin:auto}
+h1{font-size:clamp(30px,6vw,44px);color:var(--green)}
+.sub{color:var(--muted);margin:6px 0 0}
+.lockbar{max-width:1000px;margin:16px auto 0;padding:0 max(5vw,16px)}
+.lock{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.lock b{font-family:Jua,sans-serif;font-weight:400;font-size:20px}
+.lock p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.sw{margin-left:auto;flex:none;width:64px;height:38px;border-radius:99px;border:0;background:#b9b3a6;position:relative;cursor:pointer}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:30px;height:30px;border-radius:50%;background:#fff;transition:left .2s}
+.sw[aria-checked=true]{background:var(--accent)}.sw[aria-checked=true]::after{left:30px}
+.sw:focus-visible,.vid:focus-visible,.tab:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.tabs{display:flex;gap:8px;max-width:1000px;margin:18px auto 0;padding:0 max(5vw,16px)}
+.tab{flex:1;min-height:46px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:17px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--green);color:var(--bg);border-color:var(--green)}
+main{max-width:1000px;margin:auto;padding:8px max(5vw,16px) 48px}
+.animal{margin-top:26px}
+.ah{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ah h2{font-size:28px}.ah span{color:var(--muted);font-size:14px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px;margin-top:12px}
+.vid{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;color:var(--ink);font:inherit;cursor:pointer}
+.vid img{width:112px;aspect-ratio:16/9;object-fit:cover;border-radius:12px;flex:none;background:var(--line)}
+.vid b{display:block;font-weight:400;font-size:16px;line-height:1.3}
+.vid small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+.empty{color:var(--muted);padding:12px 0}
+footer{max-width:1000px;margin:auto;padding:0 max(5vw,16px) 40px;color:var(--muted);font-size:13px}
+/* player */
+#stage{position:fixed;inset:0;background:#000;z-index:10;display:none}
+#stage.on{display:block}
+#pl,#pl iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#shield{position:absolute;inset:0;z-index:2;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#shield.pass{pointer-events:none}
+#hint{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;background:rgba(0,0,0,.55);color:#fff;padding:8px 14px;border-radius:99px;font-size:14px;pointer-events:none;transition:opacity .6s;white-space:nowrap}
+#dot{position:absolute;z-index:3;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;border:3px solid rgba(255,255,255,.8);pointer-events:none;opacity:0;transition:opacity .3s}
+#play,#done{position:absolute;inset:0;z-index:4;display:none;place-items:center;text-align:center;color:#fff}
+#play button,#done button{font:inherit;font-family:Jua,sans-serif;font-size:24px;min-width:200px;min-height:64px;border-radius:99px;border:0;background:var(--accent);color:#fff;cursor:pointer}
+#done p{font-family:Jua,sans-serif;font-size:34px;margin:0 0 18px}
+#stage .back{position:absolute;top:calc(12px + env(safe-area-inset-top));left:12px;z-index:5;min-height:44px;padding:0 16px;border-radius:99px;border:0;background:rgba(255,255,255,.85);font:inherit;cursor:pointer;display:none}
+#stage.free .back{display:block}
+@media (prefers-reduced-motion:reduce){.sw::after,#hint,#dot{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>쥬니멀 동물 친구들</h1>
+  <p class="sub" id="month"></p>
+</header>
+
+<div class="lockbar">
+  <div class="lock">
+    <div>
+      <b>아기 잠금</b>
+      <p>켜면 재생 중 화면을 눌러도 반응하지 않아요. 같은 곳을 3번 연속 누르면 목록으로 돌아와요.</p>
+    </div>
+    <button class="sw" id="sw" role="switch" aria-checked="true" aria-label="아기 잠금"></button>
+  </div>
+</div>
+
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" id="t-before" aria-selected="true">체험 전 · 미리 만나기</button>
+  <button class="tab" role="tab" id="t-after" aria-selected="false">체험 후 · 다시 보기</button>
+</div>
+
+<main id="main"></main>
+<footer>영상은 유튜브에 있는 것을 연결해 보여줘요. 아이폰 화면 아래 쓸어올리기(홈 이동)는 웹에서 막을 수 없어요. 꼭 막아야 하면 아이폰 설정의 "사용법 유도 접근"을 함께 쓰세요.</footer>
+
+<div id="stage" aria-hidden="true">
+  <div id="pl"></div>
+  <div id="shield"></div>
+  <div id="dot"></div>
+  <div id="hint">같은 곳을 3번 톡톡톡 누르면 목록으로</div>
+  <div id="play"><button id="playBtn">▶ 재생</button></div>
+  <div id="done"><div><p>다 봤어요!</p><button id="doneBtn">목록으로</button></div></div>
+  <button class="back" id="back">← 목록</button>
+</div>
+
+<script>
+{
+/* 매달 여기만 바꾸면 돼요. id = 유튜브 주소의 v= 뒤 11글자, when = before(체험 전) / after(체험 후) */
+const MONTH = '2026년 12월 체험';
+const ANIMALS = [
+  {name:'테구도마뱀', note:'아르헨티나 흑백 테구', videos:[
+    {id:'uE_UFV97Wb4', t:'풀숲의 테구', when:'before'},
+    {id:'ke-BZl4wY3Y', t:'테구 가까이 보기', when:'before'},
+    {id:'OeM7xyYfGAc', t:'사람과 함께 있는 테구', when:'before'},
+    {id:'AmifezhCNT8', t:'냠냠 먹는 테구', when:'after'}
+  ]},
+  {name:'볼파이톤', note:'순한 뱀, 놀라면 공처럼 말아요', videos:[
+    {id:'iBX2W75w1-o', t:'물 마시는 볼파이톤', when:'before'},
+    {id:'XgfigpRCEmQ', t:'손 위의 볼파이톤', when:'before'},
+    {id:'flFydVWFmbQ', t:'볼파이톤 만져보기', when:'after'}
+  ]},
+  {name:'메가볼', note:'몸을 공처럼 마는 큰 노래기', videos:[
+    {id:'hf00EuMUL9E', t:'돌 위를 기어가는 메가볼', when:'before'},
+    {id:'CV5TB6bW_aA', t:'메가볼 가까이 보기', when:'before'},
+    {id:'jSuaWtWLz78', t:'동그랗게 말기', when:'after'},
+    {id:'gU3j4mxjxJc', t:'숲속의 메가볼', when:'after'}
+  ]}
+];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+let when = store.get('jn-when','before');
+let locked = store.get('jn-lock','1') === '1';
+$('#month').textContent = MONTH + ' · 보고 싶은 영상을 눌러주세요';
+
+function render(){
+  $('#t-before').setAttribute('aria-selected', when==='before');
+  $('#t-after').setAttribute('aria-selected', when==='after');
+  $('#main').innerHTML = ANIMALS.map(a => {
+    const vs = a.videos.filter(v => v.when === when);
+    return `<section class="animal"><div class="ah"><h2>${esc(a.name)}</h2><span>${esc(a.note)}</span></div>
+      <div class="list">${vs.length ? vs.map(v => `<button class="vid" data-id="${esc(v.id)}">
+        <img alt="" loading="lazy" src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg">
+        <span><b>${esc(v.t)}</b><small>${esc(a.name)}</small></span></button>`).join('') : '<p class="empty">아직 영상이 없어요</p>'}</div></section>`;
+  }).join('');
+}
+function setLock(v){locked=v;store.set('jn-lock',v?'1':'0');$('#sw').setAttribute('aria-checked',v)}
+
+$('#sw').addEventListener('click', () => setLock(!locked));
+$('#t-before').addEventListener('click', () => {when='before';store.set('jn-when',when);render()});
+$('#t-after').addEventListener('click', () => {when='after';store.set('jn-when',when);render()});
+$('#main').addEventListener('click', e => {const b=e.target.closest('.vid'); if(b) openVideo(b.dataset.id)});
+
+/* ---------- player ---------- */
+let player=null, apiReady=false, pending=null, stallTimer=null, hintTimer=null, wake=null;
+window.onYouTubeIframeAPIReady = () => {apiReady=true; if(pending){const id=pending;pending=null;makePlayer(id)}};
+const tag=document.createElement('script'); tag.src='https://www.youtube.com/iframe_api'; document.head.appendChild(tag);
+
+function openVideo(id){
+  const st=$('#stage');
+  st.classList.add('on'); st.classList.toggle('free', !locked); st.setAttribute('aria-hidden','false');
+  $('#shield').classList.toggle('pass', !locked); $('#shield').style.display = locked ? 'block' : 'none';
+  $('#done').style.display='none'; $('#play').style.display='none';
+  const h=$('#hint'); h.style.display = locked ? 'block' : 'none'; h.style.opacity=1;
+  clearTimeout(hintTimer); hintTimer=setTimeout(()=>h.style.opacity=0,3500);
+  try{ if(st.requestFullscreen) st.requestFullscreen().catch(()=>{}); else if(st.webkitRequestFullscreen) st.webkitRequestFullscreen(); }catch(e){}
+  try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(w=>wake=w).catch(()=>{}); }catch(e){}
+  if(apiReady) makePlayer(id); else pending=id;
+}
+function makePlayer(id){
+  if(player){try{player.destroy()}catch(e){} player=null}
+  $('#pl').innerHTML='<div id="yt"></div>';
+  player = new YT.Player('yt', {host:'https://www.youtube-nocookie.com', videoId:id,
+    playerVars:{autoplay:1, playsinline:1, rel:0, modestbranding:1, fs:0, iv_load_policy:3, disablekb:1, controls: locked?0:1},
+    events:{onReady:e=>{try{e.target.playVideo()}catch(x){} armStall()}, onStateChange:onState}});
+}
+function armStall(){clearTimeout(stallTimer); stallTimer=setTimeout(()=>{ if(!player||!player.getPlayerState||player.getPlayerState()!==1) $('#play').style.display='grid' },1800)}
+function onState(e){
+  if(e.data===1){ $('#play').style.display='none'; clearTimeout(stallTimer); if(locked){$('#shield').classList.remove('pass')} }
+  if(e.data===0){ $('#done').style.display='grid'; }
+}
+/* 자동재생이 막힌 기기: 재생 버튼을 누르면 다음 한 번의 터치만 영상으로 통과시켜요 */
+$('#playBtn').addEventListener('click', () => {
+  $('#play').style.display='none';
+  try{player.playVideo()}catch(e){}
+  setTimeout(()=>{ if(player&&player.getPlayerState&&player.getPlayerState()!==1){ $('#shield').classList.add('pass'); $('#hint').textContent='영상 가운데를 한 번 눌러 재생해 주세요'; $('#hint').style.opacity=1 } },700);
+});
+function closeVideo(){
+  clearTimeout(stallTimer);
+  if(player){try{player.destroy()}catch(e){} player=null}
+  $('#pl').innerHTML=''; $('#hint').textContent='같은 곳을 3번 톡톡톡 누르면 목록으로';
+  const st=$('#stage'); st.classList.remove('on','free'); st.setAttribute('aria-hidden','true');
+  try{ if(document.fullscreenElement) document.exitFullscreen(); else if(document.webkitFullscreenElement) document.webkitExitFullscreen(); }catch(e){}
+  try{ if(wake){wake.release(); wake=null} }catch(e){}
+}
+$('#doneBtn').addEventListener('click', closeVideo);
+$('#back').addEventListener('click', closeVideo);
+
+/* 잠금 해제: 1.5초 안에, 반지름 50px 안의 같은 곳을 3번 */
+let taps=[];
+const dot=$('#dot');
+$('#shield').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  const now=Date.now(), p={x:e.clientX,y:e.clientY,t:now};
+  taps = taps.filter(q => now-q.t < 1500 && Math.hypot(q.x-p.x,q.y-p.y) < 50);
+  taps.push(p);
+  dot.style.left=p.x+'px'; dot.style.top=p.y+'px';
+  dot.style.opacity = taps.length>=2 ? .9 : 0;
+  if(taps.length>=3){ taps=[]; dot.style.opacity=0; closeVideo(); }
+}, {passive:false});
+['contextmenu','touchstart','touchmove','gesturestart'].forEach(ev => $('#shield').addEventListener(ev, e => e.preventDefault(), {passive:false}));
+
+setLock(locked);
+render();
+}
+</script>
+</body>
+</html>
