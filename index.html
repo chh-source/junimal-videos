@@ -107,7 +107,7 @@ footer{max-width:1000px;margin:auto;padding:0 max(5vw,16px) 40px;color:var(--mut
 window.onerror=function(m,s,l,c){var e=document.getElementById('err');if(e){e.style.display='block';e.textContent='오류: '+m+' ('+l+':'+c+') 이 화면을 캡처해서 보내주세요.'}};
 </script>
 <script>
-{
+(function(){
 /* 매달 새 달을 맨 위에 추가하세요. id = 유튜브 주소의 v= 뒤 11글자, when = before(체험 전) / after(체험 후) */
 const MONTHS = [
  {key:'2026-12', label:'12월', animals:[
@@ -269,7 +269,7 @@ if(window.PointerEvent){
 
 setLock(locked);
 render();
-}
+})();
 </script>
 </body>
 </html>
